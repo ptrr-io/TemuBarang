@@ -1,0 +1,9 @@
+ALTER TABLE `barang_hilang`
+  ADD COLUMN IF NOT EXISTS `perlu_verifikasi` TINYINT(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `detail_verifikasi` VARCHAR(500) NULL,
+  ADD COLUMN IF NOT EXISTS `sudah_diverifikasi` TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `barang_ditemukan`
+  ADD COLUMN IF NOT EXISTS `perlu_verifikasi` TINYINT(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `detail_verifikasi` VARCHAR(500) NULL,
+  ADD COLUMN IF NOT EXISTS `sudah_diverifikasi` TINYINT(1) NOT NULL DEFAULT 0;

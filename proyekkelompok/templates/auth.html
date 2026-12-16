@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>{{ 'Masuk Admin' if mode == 'login' and login_role == 'admin' else 'Masuk Mahasiswa' if mode == 'login' else 'Buat akun' }} — TemuBarang</title>
+  <style>
+    :root { --ink:#172e2b; --muted:#64736e; --green:#176b58; --mint:#e6f3ed; --paper:#f6f7f2; --line:#e4e9e3; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; padding:24px; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--green); font-weight:700; text-decoration:none; }
+    .auth-card { width:min(100%,430px); padding:34px; border:1px solid var(--line); border-radius:20px; background:white; box-shadow:0 18px 55px rgba(27,55,47,.09); }
+    .brand { display:flex; align-items:center; gap:10px; margin-bottom:30px; font-size:19px; font-weight:800; letter-spacing:-.6px; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:var(--green); color:white; font-size:20px; }
+    h1 { margin:0 0 7px; font-size:29px; letter-spacing:-1px; }
+    .intro { margin:0 0 24px; color:var(--muted); font-size:14px; }
+    .field { display:grid; gap:7px; margin-bottom:15px; }
+    label { color:#43564f; font-size:13px; font-weight:700; }
+    input { width:100%; min-height:45px; padding:10px 12px; border:1px solid var(--line); border-radius:9px; color:var(--ink); font:inherit; outline:none; }
+    .password-wrap { position:relative; }
+    .password-wrap input { padding-right:82px; }
+    .password-toggle { position:absolute; top:50%; right:8px; transform:translateY(-50%); padding:6px 8px; border:0; border-radius:6px; background:var(--mint); color:var(--green); font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+    input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(23,107,88,.1); }
+    .button { width:100%; min-height:46px; margin-top:5px; border:0; border-radius:9px; background:var(--green); color:white; font:inherit; font-weight:800; cursor:pointer; }
+    .button:hover { background:#105544; }
+    .switch { margin:20px 0 0; color:var(--muted); font-size:13px; text-align:center; }
+    .message { margin:0 0 14px; padding:10px 12px; border-radius:8px; background:#fff1ed; color:#963b2b; font-size:13px; }
+    .message.success { background:var(--mint); color:#105544; }
+    @media(max-width:480px) { .auth-card { padding:25px 20px; } }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-mark" aria-hidden="true">⌕</span>TemuBarang</a>
+    <h1>
+      {% if mode == 'login' %}
+        {{ 'Masuk sebagai Admin' if login_role == 'admin' else 'Masuk sebagai Mahasiswa' }}
+      {% else %}
+        Buat akun baru
+      {% endif %}
+    </h1>
+    <p class="intro">
+      {% if mode == 'login' %}
+        {{ 'Gunakan akun admin yang terdaftar di database.' if login_role == 'admin' else 'Masuk dengan akun mahasiswa kamu.' }}
+      {% else %}
+        Daftar sebagai user biasa untuk bergabung.
+      {% endif %}
+    </p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="message {{ category }}">{{ message }}</p>
+    {% endfor %}
+    <form method="post" action="{{ url_for('main.admin_login' if login_role == 'admin' else 'main.student_login') if mode == 'login' else url_for('main.register') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      {% if mode == 'register' %}
+        <div class="field">
+          <label for="nama">Nama</label>
+          <input id="nama" name="nama" type="text" maxlength="120" autocomplete="name" required>
+        </div>
+      {% endif %}
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" minlength="3" maxlength="80" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" minlength="{{ 8 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required>
+          {% if mode == 'login' %}
+            <button class="password-toggle" id="password-toggle" type="button" aria-controls="password" aria-pressed="false">Lihat</button>
+          {% endif %}
+        </div>
+      </div>
+      <button class="button" type="submit">{{ 'Masuk' if mode == 'login' else 'Daftar sebagai user' }}</button>
+    </form>
+    <p class="switch">
+      {% if mode == 'login' and login_role == 'user' %}Belum punya akun? <a href="{{ url_for('main.register') }}">Daftar</a>
+      {% elif mode == 'login' %}<a href="{{ url_for('main.student_login') }}">Masuk sebagai Mahasiswa</a>
+      {% else %}Sudah punya akun? <a href="{{ url_for('main.student_login') }}">Masuk</a>{% endif %}
+    </p>
+    {% if mode == 'login' %}
+      <p class="switch"><a href="{{ url_for('main.login') }}">Pilih jenis akun lain</a></p>
+    {% endif %}
+  </main>
+  {% if mode == 'login' %}
+    <script>
+      const passwordInput = document.getElementById("password");
+      const passwordToggle = document.getElementById("password-toggle");
+      passwordToggle.addEventListener("click", function () {
+        const showPassword = passwordInput.type === "password";
+        passwordInput.type = showPassword ? "text" : "password";
+        passwordToggle.textContent = showPassword ? "Sembunyikan" : "Lihat";
+        passwordToggle.setAttribute("aria-pressed", String(showPassword));
+      });
+    </script>
+  {% endif %}
+</body>
+</html>

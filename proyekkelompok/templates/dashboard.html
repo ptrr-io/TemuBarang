@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Dashboard — TemuBarang</title>
+  <style>
+    :root { --ink:#172e2b; --muted:#64736e; --green:#176b58; --green-dark:#105544; --mint:#e6f3ed; --paper:#f6f7f2; --line:#e4e9e3; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.5; }
+    button,a { font:inherit; }
+    a { color:inherit; text-decoration:none; }
+    .wrap { width:min(1100px,calc(100% - 40px)); margin:0 auto; }
+    header { height:72px; border-bottom:1px solid rgba(23,46,43,.08); background:white; }
+    .nav { height:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:-.5px; }
+    .mark { width:35px; height:35px; display:grid; place-items:center; border-radius:11px; background:var(--green); color:white; font-size:20px; }
+    .nav-right { display:flex; align-items:center; gap:14px; color:var(--muted); font-size:13px; }
+    .nav-right form { margin:0; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border:0; border-radius:9px; background:var(--green); color:white; font-size:13px; font-weight:800; cursor:pointer; }
+    .button:hover { background:var(--green-dark); }
+    .button-light { background:var(--mint); color:var(--green-dark); }
+    .button-light:hover { background:#d6eae0; }
+    main { padding:38px 0 70px; }
+    .welcome { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:25px; }
+    .eyebrow { color:var(--green); font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; }
+    h1 { margin:5px 0 4px; font-size:32px; line-height:1.15; letter-spacing:-1.3px; }
+    .subtext { margin:0; color:var(--muted); font-size:14px; }
+    .role { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border-radius:20px; background:var(--mint); color:var(--green-dark); font-size:11px; font-weight:800; }
+    .role.admin { background:#fff0dc; color:#895a27; }
+    .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin-bottom:28px; }
+    .stat { padding:19px; border:1px solid var(--line); border-radius:13px; background:white; }
+    .stat-label { color:var(--muted); font-size:12px; font-weight:600; }
+    .stat-value { display:block; margin-top:5px; font-size:28px; font-weight:800; letter-spacing:-1px; }
+    .panel { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:white; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; border-bottom:1px solid var(--line); }
+    h2 { margin:0; font-size:18px; letter-spacing:-.5px; }
+    .panel-head p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; font-size:12px; }
+    th { padding:12px 15px; background:#fafbf8; color:var(--muted); font-size:10px; letter-spacing:.6px; text-transform:uppercase; white-space:nowrap; }
+    td { padding:13px 15px; border-top:1px solid #eef0ec; vertical-align:middle; }
+    td:first-child { color:var(--muted); }
+    .item-name { display:block; max-width:210px; font-size:13px; font-weight:750; }
+    .item-type { color:var(--muted); font-size:11px; }
+    .paired-reporter { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .contact-cell a { display:block; color:var(--green-dark); font-weight:700; white-space:nowrap; }
+    .status-select { min-width:145px; min-height:34px; padding:5px 8px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:white; }
+    .row-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+    .small-button { min-height:32px; padding:6px 9px; border:0; border-radius:7px; background:var(--mint); color:var(--green-dark); font-size:11px; font-weight:750; cursor:pointer; }
+    .small-button.delete { background:#fff0ed; color:#963b2b; }
+    .pair-select { min-width:150px; max-width:190px; font-size:11px; }
+    .notice,.empty { padding:25px 20px; color:var(--muted); font-size:13px; text-align:center; }
+    .notice { margin-bottom:15px; border:1px solid #efc3b9; border-radius:10px; background:#fff4f1; color:#8c392b; text-align:left; }
+    .user-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:16px; }
+    .report-card { overflow:hidden; border:1px solid var(--line); border-radius:13px; background:white; }
+    .report-card img { display:block; width:100%; height:165px; object-fit:cover; background:#e8eee8; }
+    .report-card .paired-photo { height:130px; border-top:1px solid var(--line); }
+    .photo-private { display:grid; min-height:100px; place-items:center; padding:15px; background:#f7faf6; color:var(--muted); font-size:12px; text-align:center; }
+    .user-tabs { display:flex; gap:8px; padding:16px 16px 0; }
+    .user-tab { padding:9px 13px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--muted); font-size:12px; font-weight:750; cursor:pointer; }
+    .user-tab[aria-selected="true"] { border-color:var(--green); background:var(--mint); color:var(--green-dark); }
+    .report-body { padding:15px; }
+    .report-body h3 { margin:0 0 5px; font-size:16px; }
+    .report-body p { margin:0; color:var(--muted); font-size:12px; }
+    .report-foot { display:flex; justify-content:space-between; gap:8px; margin-top:13px; padding-top:11px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+    .message { margin-bottom:15px; padding:10px 12px; border-radius:8px; background:var(--mint); color:var(--green-dark); font-size:13px; }
+    .message.error { background:#fff1ed; color:#963b2b; }
+    @media(max-width:760px) { .user-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:560px) {
+      .wrap { width:calc(100% - 28px); }
+      .nav-right > span { display:none; }
+      main { padding-top:27px; }
+      .welcome { align-items:flex-start; flex-direction:column; }
+      .stats { gap:8px; }
+      .stat { padding:13px; }
+      .stat-value { font-size:23px; }
+      .user-grid { grid-template-columns:1fr; }
+      .panel-head { align-items:flex-start; flex-direction:column; }
+      table { min-width:930px; }
+    }
+  </style>
+</head>
+<body data-role="{{ current_user.role }}">
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="{{ url_for('main.index') }}"><span class="mark" aria-hidden="true">⌕</span>TemuBarang</a>
+      <div class="nav-right">
+        <span>{{ current_user.name }}</span>
+        <a class="button button-light" href="{{ url_for('main.index') }}">Lihat halaman utama</a>
+        <form action="{{ url_for('main.logout') }}" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button class="button" type="submit">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="message {{ category }}">{{ message }}</div>
+    {% endfor %}
+
+    <section class="welcome">
+      <div>
+        <div class="eyebrow">{{ 'Panel pengelolaan' if current_user.role == 'admin' else 'Ruang komunitas' }}</div>
+        <h1>Halo, {{ current_user.name }} 👋</h1>
+        <p class="subtext">
+          {{ 'Kelola laporan dan bantu pastikan barang kembali ke pemiliknya.' if current_user.role == 'admin' else 'Pantau laporan barang hilang dan temuan terbaru.' }}
+        </p>
+      </div>
+      <span class="role {{ 'admin' if current_user.role == 'admin' else '' }}">{{ 'Admin' if current_user.role == 'admin' else 'User biasa' }}</span>
+    </section>
+
+    {% if current_user.role == 'admin' %}
+      <section class="stats" aria-label="Ringkasan laporan">
+        <div class="stat"><span class="stat-label">Total laporan</span><strong class="stat-value" id="stat-total">—</strong></div>
+        <div class="stat"><span class="stat-label">Barang hilang</span><strong class="stat-value" id="stat-lost">—</strong></div>
+        <div class="stat"><span class="stat-label">Barang ditemukan</span><strong class="stat-value" id="stat-found">—</strong></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Kelola laporan</h2><p>Pasangkan laporan yang sesuai agar pelapor terkait dapat melihat foto satu sama lain. Bandingkan bukti kepemilikan sebelum menandai barang sensitif sebagai terverifikasi.</p></div>
+        </div>
+        <div id="admin-message" role="status"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Barang</th><th>Pelapor</th><th>Nomor HP</th><th>Lokasi &amp; tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="admin-report-list"><tr><td colspan="7" class="empty">Memuat laporan...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    {% else %}
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 id="user-dashboard-title">Barang yang saya cari</h2><p>Foto laporan hanya dapat dilihat oleh pelapor, pasangan laporan, dan admin.</p></div>
+          <a class="button" href="{{ url_for('main.index') }}#buat-laporan">+ Buat laporan</a>
+        </div>
+        <div class="user-tabs" role="tablist" aria-label="Jenis dashboard laporan">
+          <button class="user-tab" id="lost-reports-tab" type="button" role="tab" aria-selected="true" data-report-type="Hilang">Barang yang saya cari</button>
+          <button class="user-tab" id="found-reports-tab" type="button" role="tab" aria-selected="false" data-report-type="Ditemukan">Barang yang saya temukan</button>
+        </div>
+        <div id="user-message" role="status"></div>
+        <div class="user-grid" id="user-report-list">
+          <div class="empty">Memuat laporan...</div>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+  <script>
+    const role = document.body.dataset.role;
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    const statuses = ["Belum ditemukan", "Menunggu pemilik", "Ditemukan", "Diklaim", "Selesai"];
+
+    async function readReports() {
+      const response = await fetch("/api/barang");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Laporan tidak dapat dimuat.");
+      if (!Array.isArray(data)) throw new Error("Format data laporan tidak valid.");
+      return data;
+    }
+
+    function showError(element, error) {
+      element.replaceChildren();
+      const notice = document.createElement("div");
+      notice.className = "notice";
+      notice.textContent = error.message;
+      element.append(notice);
+    }
+
+    function textCell(text) {
+      const cell = document.createElement("td");
+      cell.textContent = text || "—";
+      return cell;
+    }
+
+    function reporterCell(name, pairedName) {
+      const cell = document.createElement("td");
+      const reporter = document.createElement("span");
+      reporter.textContent = name || "—";
+      cell.append(reporter);
+      if (pairedName) {
+        const pairedReporter = document.createElement("span");
+        pairedReporter.className = "paired-reporter";
+        pairedReporter.textContent = "Pelapor barang hilang: " + pairedName;
+        cell.append(pairedReporter);
+      }
+      return cell;
+    }
+
+    function contactCell(phone, pairedPhone) {
+      const cell = document.createElement("td");
+      cell.className = "contact-cell";
+      const contacts = [
+        { number: phone, label: "" },
+        { number: pairedPhone, label: "Pelapor barang hilang: " }
+      ].filter(function (contact) { return contact.number; });
+      if (!contacts.length) {
+        cell.textContent = "—";
+        return cell;
+      }
+      contacts.forEach(function (contact) {
+        const link = document.createElement("a");
+        link.href = "tel:" + contact.number;
+        link.textContent = contact.label + contact.number;
+        cell.append(link);
+      });
+      return cell;
+    }
+
+    async function changeStatus(report, selectedStatus, button) {
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/barang/" + encodeURIComponent(report.sumber_tabel) + "/" + encodeURIComponent(report.id_barang), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ status: selectedStatus })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Status gagal diperbarui.");
+        await loadAdminReports();
+      } catch (error) {
+        showError(document.getElementById("admin-message"), error);
+        button.disabled = false;
+      }
+    }
+
+    async function pairReports(report, foundSelect, button) {
+      if (!foundSelect.value) {
+        showError(document.getElementById("admin-message"), new Error("Pilih laporan barang temuan terlebih dahulu."));
+        return;
+      }
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/barang/barang_hilang/" + encodeURIComponent(report.id_barang) + "/pasangkan", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ id_barang_ditemukan: Number(foundSelect.value) })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Laporan gagal dipasangkan.");
+        await loadAdminReports();
+      } catch (error) {
+        showError(document.getElementById("admin-message"), error);
+        button.disabled = false;
+      }
+    }
+
+    async function verifyReport(report, button) {
+      button.disabled = true;
+      try {
+        const verificationUrl = "/api/barang/" + encodeURIComponent(report.sumber_tabel) + "/" + encodeURIComponent(report.id_barang) + "/verifikasi";
+        const detailsResponse = await fetch(verificationUrl);
+        const details = await detailsResponse.json();
+        if (!detailsResponse.ok) throw new Error(details.error || "Detail verifikasi gagal dimuat.");
+        const verificationDetails = [
+          details.detail_verifikasi,
+          details.detail_verifikasi_pasangan
+        ].filter(Boolean).join("\n");
+        if (!details.perlu_verifikasi || !verificationDetails) {
+          throw new Error("Detail verifikasi untuk barang ini tidak tersedia.");
+        }
+
+        const confirmed = window.confirm(
+          "Detail rahasia pelapor:\n" + verificationDetails +
+          "\n\nMinta calon pemilik menyebutkan ciri/bukti secara mandiri. Cocokkan juga barang fisik dan bukti pembelian atau akun perangkat bila ada. Jangan membocorkan detail ini. Apakah verifikasi langsung sudah cocok?"
+        );
+        if (!confirmed || details.sudah_diverifikasi) return;
+
+        const response = await fetch(verificationUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ terverifikasi: true })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Barang gagal diverifikasi.");
+        await loadAdminReports();
+      } catch (error) {
+        showError(document.getElementById("admin-message"), error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function deleteReport(report, button) {
+      if (!window.confirm("Hapus laporan " + report.nama_barang + "? Tindakan ini tidak dapat dibatalkan.")) return;
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/barang/" + encodeURIComponent(report.sumber_tabel) + "/" + encodeURIComponent(report.id_barang), {
+          method: "DELETE",
+          headers: { "X-CSRF-Token": csrfToken }
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Laporan gagal dihapus.");
+        await loadAdminReports();
+      } catch (error) {
+        showError(document.getElementById("admin-message"), error);
+        button.disabled = false;
+      }
+    }
+
+    async function loadAdminReports() {
+      const body = document.getElementById("admin-report-list");
+      const message = document.getElementById("admin-message");
+      try {
+        const reports = await readReports();
+        message.replaceChildren();
+        document.getElementById("stat-total").textContent = reports.length;
+        document.getElementById("stat-lost").textContent = reports.filter(item => String(item.jenis_laporan || "").toLowerCase().includes("hilang")).length;
+        document.getElementById("stat-found").textContent = reports.filter(item => String(item.jenis_laporan || "").toLowerCase().includes("temukan")).length;
+        body.replaceChildren();
+        if (!reports.length) {
+          const row = document.createElement("tr");
+          const empty = document.createElement("td");
+          empty.colSpan = 7;
+          empty.className = "empty";
+          empty.textContent = "Belum ada laporan.";
+          row.append(empty);
+          body.append(row);
+          return;
+        }
+
+        reports.forEach(function (report) {
+          const row = document.createElement("tr");
+          row.append(textCell(String(report.id_barang || "—")));
+
+          const itemCell = document.createElement("td");
+          const itemName = document.createElement("span");
+          itemName.className = "item-name";
+          itemName.textContent = report.nama_barang || "Tanpa nama";
+          const itemType = document.createElement("span");
+          itemType.className = "item-type";
+          itemType.textContent = (report.jenis_laporan || "Laporan") +
+            (report.perlu_verifikasi ? (report.sudah_diverifikasi ? " · Terverifikasi" : " · Perlu verifikasi") : "");
+          itemCell.append(itemName, itemType);
+          row.append(itemCell);
+
+          row.append(reporterCell(report.nama_pelapor, report.nama_pelapor_pasangan));
+          row.append(contactCell(report.nomor_hp, report.nomor_hp_pasangan));
+          row.append(textCell([report.lokasi, report.tanggal_kejadian].filter(Boolean).join(" · ")));
+
+          const statusCell = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "status-select";
+          select.setAttribute("aria-label", "Status " + (report.nama_barang || "laporan"));
+          const options = statuses.includes(report.status) ? statuses : statuses.concat(report.status || []);
+          options.forEach(function (value) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            option.selected = value === report.status;
+            select.append(option);
+          });
+          statusCell.append(select);
+          row.append(statusCell);
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+          if (report.sumber_tabel === "barang_hilang") {
+            const candidates = reports.filter(function (candidate) {
+              return candidate.sumber_tabel === "barang_ditemukan" && !candidate.id_barang_hilang;
+            });
+            if (candidates.length) {
+              const foundSelect = document.createElement("select");
+              foundSelect.className = "status-select pair-select";
+              foundSelect.setAttribute("aria-label", "Pilih laporan temuan pasangan");
+              const placeholder = document.createElement("option");
+              placeholder.value = "";
+              placeholder.textContent = "Pilih barang temuan";
+              placeholder.disabled = true;
+              placeholder.selected = true;
+              foundSelect.append(placeholder);
+              candidates.forEach(function (candidate) {
+                const option = document.createElement("option");
+                option.value = candidate.id_barang;
+                option.textContent = "#" + candidate.id_barang + " · " + (candidate.nama_barang || "Tanpa nama");
+                foundSelect.append(option);
+              });
+              const pair = document.createElement("button");
+              pair.type = "button";
+              pair.className = "small-button";
+              pair.textContent = "Pasangkan";
+              pair.addEventListener("click", function () { pairReports(report, foundSelect, pair); });
+              actions.append(foundSelect, pair);
+            }
+          }
+          const save = document.createElement("button");
+          save.type = "button";
+          save.className = "small-button";
+          save.textContent = "Simpan";
+          save.addEventListener("click", function () { changeStatus(report, select.value, save); });
+          if (report.perlu_verifikasi) {
+            const verify = document.createElement("button");
+            verify.type = "button";
+            verify.className = "small-button";
+            verify.textContent = report.sudah_diverifikasi ? "Lihat verifikasi" : "Verifikasi";
+            verify.addEventListener("click", function () { verifyReport(report, verify); });
+            actions.append(verify);
+          }
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "small-button delete";
+          remove.textContent = "Hapus";
+          remove.addEventListener("click", function () { deleteReport(report, remove); });
+          actions.append(save, remove);
+          actionsCell.append(actions);
+          row.append(actionsCell);
+          body.append(row);
+        });
+      } catch (error) {
+        showError(message, error);
+        body.replaceChildren();
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 7;
+        cell.className = "empty";
+        cell.textContent = "Data belum tersedia.";
+        row.append(cell);
+        body.append(row);
+      }
+    }
+
+    async function loadUserReports(reportType) {
+      const list = document.getElementById("user-report-list");
+      const message = document.getElementById("user-message");
+      try {
+        const response = await fetch("/api/barang/saya?jenis_laporan=" + encodeURIComponent(reportType));
+        const reports = await response.json();
+        if (!response.ok) throw new Error(reports.error || "Laporan tidak dapat dimuat.");
+        if (!Array.isArray(reports)) throw new Error("Format data laporan tidak valid.");
+        message.replaceChildren();
+        list.replaceChildren();
+        if (!reports.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = reportType === "Hilang"
+            ? "Kamu belum membuat laporan barang hilang."
+            : "Kamu belum membuat laporan barang temuan.";
+          list.append(empty);
+          return;
+        }
+        reports.forEach(function (report) {
+          const card = document.createElement("article");
+          card.className = "report-card";
+          function appendPhoto(photoUrl, alt, paired) {
+            if (!photoUrl) {
+              if (!paired) {
+                const placeholder = document.createElement("div");
+                placeholder.className = "photo-private";
+                placeholder.textContent = "Foto laporan tidak tersedia untuk akun ini.";
+                card.append(placeholder);
+              }
+              return;
+            }
+            const image = document.createElement("img");
+            image.src = photoUrl;
+            image.alt = alt;
+            image.loading = "lazy";
+            if (paired) image.className = "paired-photo";
+            image.addEventListener("error", function () { image.removeAttribute("src"); }, { once: true });
+            card.append(image);
+          }
+          appendPhoto(report.foto, "Foto " + (report.nama_barang || "barang"), false);
+          if (report.foto_pasangan) {
+            appendPhoto(report.foto_pasangan, "Foto laporan yang dipasangkan", true);
+          }
+          const body = document.createElement("div");
+          body.className = "report-body";
+          const name = document.createElement("h3");
+          name.textContent = report.nama_barang || "Barang tanpa nama";
+          const description = document.createElement("p");
+          description.textContent = report.deskripsi || "Tidak ada deskripsi.";
+          const foot = document.createElement("div");
+          foot.className = "report-foot";
+          const location = document.createElement("span");
+          location.textContent = report.lokasi || "Lokasi tidak disebutkan";
+          const status = document.createElement("span");
+          status.textContent = report.status || "Belum ditemukan";
+          foot.append(location, status);
+          body.append(name, description, foot);
+          card.append(body);
+          list.append(card);
+        });
+      } catch (error) {
+        showError(message, error);
+      }
+    }
+
+    if (role === "admin") {
+      loadAdminReports();
+    } else {
+      const reportTabs = Array.from(document.querySelectorAll(".user-tab"));
+      reportTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          reportTabs.forEach(function (item) {
+            item.setAttribute("aria-selected", String(item === tab));
+          });
+          const reportType = tab.dataset.reportType;
+          document.getElementById("user-dashboard-title").textContent =
+            reportType === "Hilang" ? "Barang yang saya cari" : "Barang yang saya temukan";
+          loadUserReports(reportType);
+        });
+      });
+      loadUserReports("Hilang");
+    }
+  </script>
+</body>
+</html>

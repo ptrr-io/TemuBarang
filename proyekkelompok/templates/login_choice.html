@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Masuk — TemuBarang</title>
+  <style>
+    :root { --ink:#172e2b; --muted:#64736e; --green:#176b58; --mint:#e6f3ed; --paper:#f6f7f2; --line:#e4e9e3; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; padding:24px; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--green); font-weight:700; text-decoration:none; }
+    .auth-card { width:min(100%,430px); padding:34px; border:1px solid var(--line); border-radius:20px; background:white; box-shadow:0 18px 55px rgba(27,55,47,.09); }
+    .brand { display:flex; align-items:center; gap:10px; margin-bottom:30px; font-size:19px; font-weight:800; letter-spacing:-.6px; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:var(--green); color:white; font-size:20px; }
+    h1 { margin:0 0 7px; font-size:29px; letter-spacing:-1px; }
+    .intro { margin:0 0 24px; color:var(--muted); font-size:14px; }
+    .choices { display:grid; gap:12px; }
+    .choice { display:block; padding:15px 16px; border:1px solid var(--line); border-radius:10px; background:white; color:var(--green); }
+    .choice:hover { border-color:var(--green); background:var(--mint); }
+    .choice-title { display:block; font-weight:800; }
+    .choice-description { display:block; margin-top:4px; color:var(--muted); font-size:13px; font-weight:400; }
+    .switch { margin:20px 0 0; color:var(--muted); font-size:13px; text-align:center; }
+    @media(max-width:480px) { .auth-card { padding:25px 20px; } }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-mark" aria-hidden="true">⌕</span>TemuBarang</a>
+    <h1>Masuk</h1>
+    <p class="intro">Pilih halaman masuk sesuai jenis akunmu.</p>
+    <div class="choices">
+      <a class="choice" href="{{ url_for('main.student_login') }}">
+        <span class="choice-title">Mahasiswa</span>
+        <span class="choice-description">Masuk atau daftar sebagai pengguna biasa.</span>
+      </a>
+      <a class="choice" href="{{ url_for('main.admin_login') }}">
+        <span class="choice-title">Admin</span>
+        <span class="choice-description">Masuk untuk mengelola laporan.</span>
+      </a>
+    </div>
+    <p class="switch"><a href="{{ url_for('main.index') }}">Kembali ke beranda</a></p>
+  </main>
+</body>
+</html>
